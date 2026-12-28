@@ -86,21 +86,25 @@ review:
     checks, and two-way upstream/pp.all alignment checks. No independent human review
     of the mathematical proof is claimed.
 alignment:
-  namespace: Arxiv.«0805.3777»
+  namespace: Arxiv.Arxiv0805_3777
   statements:
-  - name: «0805.3777».isGenericRank_of_gt_critical
+  - name: isGenericRank_of_gt_critical
     status: exact
-    note: Exact match verified against FormalConjectures/Arxiv/0805.3777/TensorRank.lean
-      at commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b.
-  - name: «0805.3777».isGenericRank_of_eq_critical
+    note: Exact theorem statement match verified against FormalConjectures/Arxiv/0805.3777/TensorRank.lean
+      at commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b (namespace canonicalized from
+      Arxiv.«0805.3777» to Arxiv.Arxiv0805_3777 for leanexport canonical identifier compatibility).
+  - name: isGenericRank_of_eq_critical
     status: exact
-    note: Exact match verified against FormalConjectures/Arxiv/0805.3777/TensorRank.lean
-      at commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b.
-  - name: «0805.3777».isGenericRank_three_even
+    note: Exact theorem statement match verified against FormalConjectures/Arxiv/0805.3777/TensorRank.lean
+      at commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b (namespace canonicalized from
+      Arxiv.«0805.3777» to Arxiv.Arxiv0805_3777 for leanexport canonical identifier compatibility).
+  - name: isGenericRank_three_even
     status: exact
-    note: Exact match verified against FormalConjectures/Arxiv/0805.3777/TensorRank.lean
-      at commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b.
-  - name: «0805.3777».isGenericRank_three_odd
+    note: Exact theorem statement match verified against FormalConjectures/Arxiv/0805.3777/TensorRank.lean
+      at commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b (namespace canonicalized from
+      Arxiv.«0805.3777» to Arxiv.Arxiv0805_3777 for leanexport canonical identifier compatibility).
+  - name: isGenericRank_three_odd
     status: exact
-    note: Exact match verified against FormalConjectures/Arxiv/0805.3777/TensorRank.lean
-      at commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b.
+    note: Exact theorem statement match verified against FormalConjectures/Arxiv/0805.3777/TensorRank.lean
+      at commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b (namespace canonicalized from
+      Arxiv.«0805.3777» to Arxiv.Arxiv0805_3777 for leanexport canonical identifier compatibility).

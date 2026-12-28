@@ -2,10 +2,10 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "Arxiv.\u00ab0805.3777\u00bb.isGenericRank_of_gt_critical",
-    "Arxiv.\u00ab0805.3777\u00bb.isGenericRank_of_eq_critical",
-    "Arxiv.\u00ab0805.3777\u00bb.isGenericRank_three_even",
-    "Arxiv.\u00ab0805.3777\u00bb.isGenericRank_three_odd"
+    "Arxiv.Arxiv0805_3777.isGenericRank_of_gt_critical",
+    "Arxiv.Arxiv0805_3777.isGenericRank_of_eq_critical",
+    "Arxiv.Arxiv0805_3777.isGenericRank_three_even",
+    "Arxiv.Arxiv0805_3777.isGenericRank_three_odd"
   ],
   "permitted_axioms": [
     "propext",
@@ -14,6 +14,6 @@
   ],
   "enable_nanoda": false,
   "definition_names": [
-    "Arxiv.\u00ab0805.3777\u00bb.IsGenericRank"
+    "Arxiv.Arxiv0805_3777.IsGenericRank"
   ]
 }

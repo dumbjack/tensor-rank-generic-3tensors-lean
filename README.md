@@ -9,12 +9,12 @@ This repository provides a unified Lean 4 / Mathlib formalization of four founda
 4. **Defective odd $3 \times (2p+1) \times (2p+1)$ format** ($p \ge 1$): $\operatorname{grank}(3, 2p+1, 2p+1) = \lceil 3(2p+1)^2 / (4p + 3) \rceil + 1 = 3p + 2$ ([Fri12, (5.4)]; [Str83]).
 
 ## Formalized Statement(s)
-All four target declarations and the shared definition `IsGenericRank` are adapted verbatim from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures/blob/da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b/FormalConjectures/Arxiv/0805.3777/TensorRank.lean) (commit `da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b`):
-- `Arxiv.«0805.3777».isGenericRank_of_gt_critical`
-- `Arxiv.«0805.3777».isGenericRank_of_eq_critical`
-- `Arxiv.«0805.3777».isGenericRank_three_even`
-- `Arxiv.«0805.3777».isGenericRank_three_odd`
-- Shared definition: `Arxiv.«0805.3777».IsGenericRank`
+All four target declarations and the shared definition `IsGenericRank` are adapted verbatim from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures/blob/da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b/FormalConjectures/Arxiv/0805.3777/TensorRank.lean) (commit `da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b`), with the namespace canonicalized from `Arxiv.«0805.3777»` to `Arxiv.Arxiv0805_3777` so every declaration name consists of canonical Lean identifier components accepted by `leanexport` / Palomar Comparator:
+- `Arxiv.Arxiv0805_3777.isGenericRank_of_gt_critical`
+- `Arxiv.Arxiv0805_3777.isGenericRank_of_eq_critical`
+- `Arxiv.Arxiv0805_3777.isGenericRank_three_even`
+- `Arxiv.Arxiv0805_3777.isGenericRank_three_odd`
+- Shared definition: `Arxiv.Arxiv0805_3777.IsGenericRank`
 
 - **Scope**: Complete proofs of all four theorems (**0 `sorry` in `Solution.lean`**; `Challenge.lean` intentionally retains the `sorry` placeholders for comparator statement verification).
 - **Conditionality**: Unconditional, using only the three standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

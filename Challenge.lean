@@ -4,7 +4,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace Arxiv.«0805.3777»
+namespace Arxiv.Arxiv0805_3777
 
 /-- The space of complex tensors of a fixed format, topologised as the finite-dimensional complex
 vector space that it is. -/
@@ -56,4 +56,4 @@ theorem isGenericRank_of_eq_critical {m₁ m₂ : ℕ} (h₁ : 3 ≤ m₁) (h₁
     IsGenericRank [m₁, m₂, (m₁ - 1) * (m₂ - 1)] ((m₁ - 1) * (m₂ - 1) + 1) := by
   sorry
 
-end Arxiv.«0805.3777»
+end Arxiv.Arxiv0805_3777
