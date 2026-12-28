@@ -3208,6 +3208,445 @@ private lemma rankParamDeriv_threeOdd_surjective (p : ℕ) :
     Finset.sum_eq_zero fun l _ => by rw [hW_zero k j l, zero_mul]
 
 
+namespace FourSlices
+
+/-- Degree-≤3 Vandermonde evaluation `w 0 + w 1 * x + w 2 * x^2 + w 3 * x^3`. -/
+private def eval4 (w : Fin 4 → ℂ) (x : ℂ) : ℂ :=
+  w 0 + w 1 * x + w 2 * x ^ 2 + w 3 * x ^ 3
+
+/-- A degree-≤3 polynomial over `ℂ` with four pairwise distinct roots is identically zero. -/
+private lemma eq_zero_of_four_roots (w : Fin 4 → ℂ) {x0 x1 x2 x3 : ℂ}
+    (h01 : x1 - x0 ≠ 0) (h02 : x2 - x0 ≠ 0) (h03 : x3 - x0 ≠ 0)
+    (h12 : x2 - x1 ≠ 0) (h13 : x3 - x1 ≠ 0) (h23 : x3 - x2 ≠ 0)
+    (e0 : eval4 w x0 = 0) (e1 : eval4 w x1 = 0)
+    (e2 : eval4 w x2 = 0) (e3 : eval4 w x3 = 0) :
+    ∀ s : Fin 4, w s = 0 := by
+  have d1 : w 1 + w 2 * (x1 + x0) + w 3 * (x1 ^ 2 + x1 * x0 + x0 ^ 2) = 0 := by
+    have h : (x1 - x0) * (w 1 + w 2 * (x1 + x0) + w 3 * (x1 ^ 2 + x1 * x0 + x0 ^ 2)) = 0 := by
+      unfold eval4 at e0 e1; linear_combination e1 - e0
+    exact (mul_eq_zero.mp h).resolve_left h01
+  have d2 : w 1 + w 2 * (x2 + x0) + w 3 * (x2 ^ 2 + x2 * x0 + x0 ^ 2) = 0 := by
+    have h : (x2 - x0) * (w 1 + w 2 * (x2 + x0) + w 3 * (x2 ^ 2 + x2 * x0 + x0 ^ 2)) = 0 := by
+      unfold eval4 at e0 e2; linear_combination e2 - e0
+    exact (mul_eq_zero.mp h).resolve_left h02
+  have d3 : w 1 + w 2 * (x3 + x0) + w 3 * (x3 ^ 2 + x3 * x0 + x0 ^ 2) = 0 := by
+    have h : (x3 - x0) * (w 1 + w 2 * (x3 + x0) + w 3 * (x3 ^ 2 + x3 * x0 + x0 ^ 2)) = 0 := by
+      unfold eval4 at e0 e3; linear_combination e3 - e0
+    exact (mul_eq_zero.mp h).resolve_left h03
+  have q1 : w 2 + w 3 * (x2 + x1 + x0) = 0 := by
+    have h : (x2 - x1) * (w 2 + w 3 * (x2 + x1 + x0)) = 0 := by
+      linear_combination d2 - d1
+    exact (mul_eq_zero.mp h).resolve_left h12
+  have q2 : w 2 + w 3 * (x3 + x1 + x0) = 0 := by
+    have h : (x3 - x1) * (w 2 + w 3 * (x3 + x1 + x0)) = 0 := by
+      linear_combination d3 - d1
+    exact (mul_eq_zero.mp h).resolve_left h13
+  have hw3 : w 3 = 0 := by
+    have h : (x3 - x2) * w 3 = 0 := by linear_combination q2 - q1
+    exact (mul_eq_zero.mp h).resolve_left h23
+  have hw2 : w 2 = 0 := by linear_combination q1 - (x2 + x1 + x0) * hw3
+  have hw1 : w 1 = 0 := by
+    linear_combination d1 - (x1 + x0) * hw2 - (x1 ^ 2 + x1 * x0 + x0 ^ 2) * hw3
+  have hw0 : w 0 = 0 := by
+    unfold eval4 at e0
+    linear_combination e0 - x0 * hw1 - x0 ^ 2 * hw2 - x0 ^ 3 * hw3
+  intro s
+  fin_cases s
+  · exact hw0
+  · exact hw1
+  · exact hw2
+  · exact hw3
+
+private lemma natCast_sub_ne_zero {a b : ℕ} (h : a ≠ b) : ((b : ℂ) - (a : ℂ)) ≠ 0 := by
+  intro heq
+  have : (b : ℂ) = (a : ℂ) := sub_eq_zero.mp heq
+  exact h (Nat.cast_injective this.symm)
+
+/-- Explicit base point for `4 × m × m` at rank `r = 2m - 1`:
+- Group 1 (`t < m`): `a_t = (1, t, t^2, t^3)`, `b_t = e_t`, `c_t = e_t`.
+- Group 2 (`t = m + l`, `0 ≤ l ≤ m - 2`):
+  `a_t = (1, m+l, (m+l)^2, (m+l)^3)`, `b_t = e_l + e_{m-1}`, `c_t = e_{l+1} + e_0`. -/
+private def fourBase (m : ℕ) : ParamIdx 4 m m (2 * m - 1) → ℂ := fun
+  | Sum.inl (t, s) => ((t.val : ℂ) ^ s.val)
+  | Sum.inr (Sum.inl (t, i)) =>
+      if t.val < m then
+        if i.val = t.val then 1 else 0
+      else
+        (if i.val = t.val - m then (1 : ℂ) else 0) + (if i.val = m - 1 then 1 else 0)
+  | Sum.inr (Sum.inr (t, j)) =>
+      if t.val < m then
+        if j.val = t.val then 1 else 0
+      else
+        (if j.val = t.val - m + 1 then (1 : ℂ) else 0) + (if j.val = 0 then 1 else 0)
+
+private lemma rankParamDeriv_fourBase_surjective {m : ℕ} (hm : 3 ≤ m) :
+    Function.Surjective (rankParamDeriv (fourBase m)) := by
+  let r := 2 * m - 1
+  let p₀ := fourBase m
+  let D := rankParamDeriv p₀
+  let L := rankParamDerivLin p₀
+  have hD_eq : (D : (ParamIdx 4 m m r → ℂ) → (TensorIdx 4 m m → ℂ)) = L := rfl
+  rw [hD_eq, ← LinearMap.range_eq_top]
+  by_contra hne
+  obtain ⟨K, hK⟩ := Submodule.exists_isCompl (LinearMap.range L)
+  have hK_ne_bot : K ≠ ⊥ := by
+    intro hbot
+    rw [hbot] at hK
+    exact hne (by simpa using hK.sup_eq_top)
+  obtain ⟨w, hwK, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hK_ne_bot
+  let projK : (TensorIdx 4 m m → ℂ) →ₗ[ℂ] K :=
+    Submodule.projectionOnto K (LinearMap.range L) hK.symm
+  have hprojK_L : ∀ v, projK (L v) = 0 := fun v =>
+    Submodule.projectionOnto_apply_right hK.symm ⟨L v, ⟨v, rfl⟩⟩
+  have hprojK_w : projK w = ⟨w, hwK⟩ :=
+    Submodule.projectionOnto_apply_left hK.symm ⟨w, hwK⟩
+  have hprojK_w_ne : projK w ≠ 0 := by
+    intro h0
+    rw [hprojK_w] at h0
+    exact hw0 (congrArg Subtype.val h0)
+  obtain ⟨φ, hφw⟩ : ∃ φ : K →ₗ[ℂ] ℂ, φ (projK w) ≠ 0 := by
+    obtain ⟨idx, hidx⟩ : ∃ idx : TensorIdx 4 m m, w idx ≠ 0 := by
+      by_contra hall
+      push Not at hall
+      exact hw0 (funext hall)
+    refine ⟨(LinearMap.proj idx).comp K.subtype, ?_⟩
+    simpa [hprojK_w] using hidx
+  let ψ : (TensorIdx 4 m m → ℂ) →ₗ[ℂ] ℂ := φ.comp projK
+  have hψ_L : ∀ v, ψ (L v) = 0 := fun v => by simp [ψ, hprojK_L v]
+  have hψ_w : ψ w ≠ 0 := hφw
+  let c : Fin 4 → Fin m → Fin m → ℂ := fun s i j =>
+    ψ (Pi.single (s, i, j) (1 : ℂ))
+  have hψ_eq : ∀ y : TensorIdx 4 m m → ℂ,
+      ψ y = ∑ s : Fin 4, ∑ i : Fin m, ∑ j : Fin m, y (s, i, j) * c s i j := by
+    intro y
+    have hy : y = ∑ p : TensorIdx 4 m m, y p • Pi.single p (1 : ℂ) := by
+      ext q
+      simp [Finset.sum_apply, Pi.single_apply]
+    conv_lhs => rw [hy]
+    rw [map_sum]
+    simp_rw [map_smul, smul_eq_mul]
+    rw [Fintype.sum_prod_type]
+    simp_rw [Fintype.sum_prod_type]
+    rfl
+  -- Extract the three orthogonality families for every t ∈ Fin r
+  have hortho_a : ∀ (t : Fin r) (s : Fin 4),
+      ∑ i : Fin m, ∑ j : Fin m,
+        p₀ (Sum.inr (Sum.inl (t, i))) * p₀ (Sum.inr (Sum.inr (t, j))) * c s i j = 0 := by
+    intro t s
+    have h0 := hψ_L (Pi.single (Sum.inl (t, s)) (1 : ℂ))
+    rw [hψ_eq] at h0
+    have hsimp : ∑ s' : Fin 4, ∑ i : Fin m, ∑ j : Fin m,
+        L (Pi.single (Sum.inl (t, s)) (1 : ℂ)) (s', i, j) * c s' i j =
+        ∑ i : Fin m, ∑ j : Fin m,
+          p₀ (Sum.inr (Sum.inl (t, i))) * p₀ (Sum.inr (Sum.inr (t, j))) * c s i j := by
+      rw [Finset.sum_eq_single s]
+      · refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+        simp only [L, rankParamDerivLin, LinearMap.coe_mk, AddHom.coe_mk]
+        rw [Finset.sum_eq_single t]
+        · simp
+        · intro t' _ ht'
+          simp [ht']
+        · intro ht; exact absurd (Finset.mem_univ t) ht
+      · intro s' _ hs'
+        refine Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ => ?_
+        simp only [L, rankParamDerivLin, LinearMap.coe_mk, AddHom.coe_mk]
+        have : ∑ t' : Fin r,
+            ((Pi.single (Sum.inl (t, s)) (1 : ℂ) : ParamIdx 4 m m r → ℂ) (Sum.inl (t', s')) *
+              p₀ (Sum.inr (Sum.inl (t', i))) * p₀ (Sum.inr (Sum.inr (t', j))) +
+             p₀ (Sum.inl (t', s')) *
+              (Pi.single (Sum.inl (t, s)) (1 : ℂ) : ParamIdx 4 m m r → ℂ) (Sum.inr (Sum.inl (t', i))) *
+              p₀ (Sum.inr (Sum.inr (t', j))) +
+             p₀ (Sum.inl (t', s')) * p₀ (Sum.inr (Sum.inl (t', i))) *
+              (Pi.single (Sum.inl (t, s)) (1 : ℂ) : ParamIdx 4 m m r → ℂ) (Sum.inr (Sum.inr (t', j)))) = 0 := by
+          refine Finset.sum_eq_zero fun t' _ => ?_
+          simp [hs']
+        rw [this, zero_mul]
+      · intro hs; exact absurd (Finset.mem_univ s) hs
+    rw [← hsimp]; exact h0
+  have hortho_b : ∀ (t : Fin r) (i : Fin m),
+      ∑ s : Fin 4, ∑ j : Fin m,
+        p₀ (Sum.inl (t, s)) * p₀ (Sum.inr (Sum.inr (t, j))) * c s i j = 0 := by
+    intro t i
+    have h0 := hψ_L (Pi.single (Sum.inr (Sum.inl (t, i))) (1 : ℂ))
+    rw [hψ_eq] at h0
+    have hsimp : ∑ s : Fin 4, ∑ i' : Fin m, ∑ j : Fin m,
+        L (Pi.single (Sum.inr (Sum.inl (t, i))) (1 : ℂ)) (s, i', j) * c s i' j =
+        ∑ s : Fin 4, ∑ j : Fin m,
+          p₀ (Sum.inl (t, s)) * p₀ (Sum.inr (Sum.inr (t, j))) * c s i j := by
+      refine Finset.sum_congr rfl fun s _ => ?_
+      rw [Finset.sum_eq_single i]
+      · refine Finset.sum_congr rfl fun j _ => ?_
+        simp only [L, rankParamDerivLin, LinearMap.coe_mk, AddHom.coe_mk]
+        rw [Finset.sum_eq_single t]
+        · simp
+        · intro t' _ ht'
+          simp [ht']
+        · intro ht; exact absurd (Finset.mem_univ t) ht
+      · intro i' _ hi'
+        refine Finset.sum_eq_zero fun j _ => ?_
+        simp only [L, rankParamDerivLin, LinearMap.coe_mk, AddHom.coe_mk]
+        have : ∑ t' : Fin r,
+            ((Pi.single (Sum.inr (Sum.inl (t, i))) (1 : ℂ) : ParamIdx 4 m m r → ℂ) (Sum.inl (t', s)) *
+              p₀ (Sum.inr (Sum.inl (t', i'))) * p₀ (Sum.inr (Sum.inr (t', j))) +
+             p₀ (Sum.inl (t', s)) *
+              (Pi.single (Sum.inr (Sum.inl (t, i))) (1 : ℂ) : ParamIdx 4 m m r → ℂ) (Sum.inr (Sum.inl (t', i'))) *
+              p₀ (Sum.inr (Sum.inr (t', j))) +
+             p₀ (Sum.inl (t', s)) * p₀ (Sum.inr (Sum.inl (t', i'))) *
+              (Pi.single (Sum.inr (Sum.inl (t, i))) (1 : ℂ) : ParamIdx 4 m m r → ℂ) (Sum.inr (Sum.inr (t', j)))) = 0 := by
+          refine Finset.sum_eq_zero fun t' _ => ?_
+          simp [hi']
+        rw [this, zero_mul]
+      · intro hi; exact absurd (Finset.mem_univ i) hi
+    rw [← hsimp]; exact h0
+  have hortho_c : ∀ (t : Fin r) (j : Fin m),
+      ∑ s : Fin 4, ∑ i : Fin m,
+        p₀ (Sum.inl (t, s)) * p₀ (Sum.inr (Sum.inl (t, i))) * c s i j = 0 := by
+    intro t j
+    have h0 := hψ_L (Pi.single (Sum.inr (Sum.inr (t, j))) (1 : ℂ))
+    rw [hψ_eq] at h0
+    have hsimp : ∑ s : Fin 4, ∑ i : Fin m, ∑ j' : Fin m,
+        L (Pi.single (Sum.inr (Sum.inr (t, j))) (1 : ℂ)) (s, i, j') * c s i j' =
+        ∑ s : Fin 4, ∑ i : Fin m,
+          p₀ (Sum.inl (t, s)) * p₀ (Sum.inr (Sum.inl (t, i))) * c s i j := by
+      refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.sum_eq_single j]
+      · simp only [L, rankParamDerivLin, LinearMap.coe_mk, AddHom.coe_mk]
+        rw [Finset.sum_eq_single t]
+        · simp
+        · intro t' _ ht'
+          simp [ht']
+        · intro ht; exact absurd (Finset.mem_univ t) ht
+      · intro j' _ hj'
+        simp only [L, rankParamDerivLin, LinearMap.coe_mk, AddHom.coe_mk]
+        have : ∑ t' : Fin r,
+            ((Pi.single (Sum.inr (Sum.inr (t, j))) (1 : ℂ) : ParamIdx 4 m m r → ℂ) (Sum.inl (t', s)) *
+              p₀ (Sum.inr (Sum.inl (t', i))) * p₀ (Sum.inr (Sum.inr (t', j'))) +
+             p₀ (Sum.inl (t', s)) *
+              (Pi.single (Sum.inr (Sum.inr (t, j))) (1 : ℂ) : ParamIdx 4 m m r → ℂ) (Sum.inr (Sum.inl (t', i))) *
+              p₀ (Sum.inr (Sum.inr (t', j'))) +
+             p₀ (Sum.inl (t', s)) * p₀ (Sum.inr (Sum.inl (t', i))) *
+              (Pi.single (Sum.inr (Sum.inr (t, j))) (1 : ℂ) : ParamIdx 4 m m r → ℂ) (Sum.inr (Sum.inr (t', j')))) = 0 := by
+          refine Finset.sum_eq_zero fun t' _ => ?_
+          simp [hj']
+        rw [this, zero_mul]
+      · intro hj; exact absurd (Finset.mem_univ j) hj
+    rw [← hsimp]; exact h0
+  -- Convenience shorthand: P i j x = eval4 (fun s => c s i j) x
+  let P : Fin m → Fin m → ℂ → ℂ := fun i j x => eval4 (fun s => c s i j) x
+  have hP_eq : ∀ (i j : Fin m) (x : ℂ),
+      ∑ s : Fin 4, x ^ s.val * c s i j = P i j x := by
+    intro i j x
+    simp [P, eval4, Fin.sum_univ_four]
+    ring
+  -- Group 1 equations (k : Fin m):
+  -- (1) Diagonal vanishes: c s k k = 0
+  have hdiag : ∀ (k : Fin m) (s : Fin 4), c s k k = 0 := by
+    intro k s
+    have h := hortho_a ⟨k.val, by omega⟩ s
+    have h1 : ∀ i : Fin m, p₀ (Sum.inr (Sum.inl (⟨k.val, by omega⟩, i))) =
+        if i = k then 1 else 0 := by
+      intro i; simp [p₀, fourBase, k.isLt, Fin.ext_iff]
+    have h2 : ∀ j : Fin m, p₀ (Sum.inr (Sum.inr (⟨k.val, by omega⟩, j))) =
+        if j = k then 1 else 0 := by
+      intro j; simp [p₀, fourBase, k.isLt, Fin.ext_iff]
+    simp only [h1, h2] at h
+    simpa using h
+  have hPdiag : ∀ (k : Fin m) (x : ℂ), P k k x = 0 := by
+    intro k x; simp [P, eval4, hdiag k]
+  -- (2) Column root: P i k k = 0
+  have hcol : ∀ (i k : Fin m), P i k (k.val : ℂ) = 0 := by
+    intro i k
+    have h := hortho_b ⟨k.val, by omega⟩ i
+    have h2 : ∀ j : Fin m, p₀ (Sum.inr (Sum.inr (⟨k.val, by omega⟩, j))) =
+        if j = k then 1 else 0 := by
+      intro j; simp [p₀, fourBase, k.isLt, Fin.ext_iff]
+    simp only [h2] at h
+    have h' : ∑ s : Fin 4, (k.val : ℂ) ^ s.val * c s i k = 0 := by
+      simpa [p₀, fourBase] using h
+    rwa [hP_eq] at h'
+  -- (3) Row root: P k j k = 0
+  have hrow : ∀ (k j : Fin m), P k j (k.val : ℂ) = 0 := by
+    intro k j
+    have h := hortho_c ⟨k.val, by omega⟩ j
+    have h1 : ∀ i : Fin m, p₀ (Sum.inr (Sum.inl (⟨k.val, by omega⟩, i))) =
+        if i = k then 1 else 0 := by
+      intro i; simp [p₀, fourBase, k.isLt, Fin.ext_iff]
+    simp only [h1] at h
+    have h' : ∑ s : Fin 4, (k.val : ℂ) ^ s.val * c s k j = 0 := by
+      simpa [p₀, fourBase] using h
+    rwa [hP_eq] at h'
+  -- Group 2 equations (l : ℕ, hl : l + 1 < m):
+  let i0 : Fin m := ⟨0, by omega⟩
+  let im1 : Fin m := ⟨m - 1, by omega⟩
+  -- (4) Group 2 `da`: c s l (l+1) + c s l 0 + c s (m-1) (l+1) + c s (m-1) 0 = 0
+  have hg2_a : ∀ (l : ℕ) (hl : l + 1 < m) (s : Fin 4),
+      c s ⟨l, by omega⟩ ⟨l + 1, hl⟩ + c s ⟨l, by omega⟩ i0 +
+      c s im1 ⟨l + 1, hl⟩ + c s im1 i0 = 0 := by
+    intro l hl s
+    let t : Fin r := ⟨m + l, by omega⟩
+    have h := hortho_a t s
+    have hnot : ¬(t.val < m) := by show ¬(m + l < m); omega
+    have hsub : t.val - m = l := by show m + l - m = l; omega
+    have h1 : ∀ i : Fin m, p₀ (Sum.inr (Sum.inl (t, i))) =
+        (if i = ⟨l, by omega⟩ then (1 : ℂ) else 0) + (if i = im1 then 1 else 0) := by
+      intro i; simp [p₀, fourBase, hnot, hsub, im1, Fin.ext_iff]
+    have h2 : ∀ j : Fin m, p₀ (Sum.inr (Sum.inr (t, j))) =
+        (if j = ⟨l + 1, hl⟩ then (1 : ℂ) else 0) + (if j = i0 then 1 else 0) := by
+      intro j; simp [p₀, fourBase, hnot, hsub, i0, Fin.ext_iff]
+    simp only [h1, h2] at h
+    simp only [add_mul, mul_add, one_mul, mul_one, zero_mul, mul_zero, ite_mul, mul_ite,
+      Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h
+    linear_combination h
+  -- (5) Group 2 `db`: P i (l+1) (m+l) + P i 0 (m+l) = 0
+  have hg2_b : ∀ (l : ℕ) (hl : l + 1 < m) (i : Fin m),
+      P i ⟨l + 1, hl⟩ ((m + l : ℕ) : ℂ) + P i i0 ((m + l : ℕ) : ℂ) = 0 := by
+    intro l hl i
+    let t : Fin r := ⟨m + l, by omega⟩
+    have h := hortho_b t i
+    have hnot : ¬(t.val < m) := by show ¬(m + l < m); omega
+    have hsub : t.val - m = l := by show m + l - m = l; omega
+    have h2 : ∀ j : Fin m, p₀ (Sum.inr (Sum.inr (t, j))) =
+        (if j = ⟨l + 1, hl⟩ then (1 : ℂ) else 0) + (if j = i0 then 1 else 0) := by
+      intro j; simp [p₀, fourBase, hnot, hsub, i0, Fin.ext_iff]
+    simp only [h2] at h
+    have h' : ∑ s : Fin 4, ((m + l : ℕ) : ℂ) ^ s.val * c s i ⟨l + 1, hl⟩ +
+        ∑ s : Fin 4, ((m + l : ℕ) : ℂ) ^ s.val * c s i i0 = 0 := by
+      simpa [p₀, fourBase, t, mul_add, add_mul, Finset.sum_add_distrib,
+        Finset.sum_ite_eq', Finset.mem_univ] using h
+    rwa [hP_eq, hP_eq] at h'
+  -- (6) Group 2 `dc`: P l j (m+l) + P (m-1) j (m+l) = 0
+  have hg2_c : ∀ (l : ℕ) (hl : l + 1 < m) (j : Fin m),
+      P ⟨l, by omega⟩ j ((m + l : ℕ) : ℂ) + P im1 j ((m + l : ℕ) : ℂ) = 0 := by
+    intro l hl j
+    let t : Fin r := ⟨m + l, by omega⟩
+    have h := hortho_c t j
+    have hnot : ¬(t.val < m) := by show ¬(m + l < m); omega
+    have hsub : t.val - m = l := by show m + l - m = l; omega
+    have h1 : ∀ i : Fin m, p₀ (Sum.inr (Sum.inl (t, i))) =
+        (if i = ⟨l, by omega⟩ then (1 : ℂ) else 0) + (if i = im1 then 1 else 0) := by
+      intro i; simp [p₀, fourBase, hnot, hsub, im1, Fin.ext_iff]
+    simp only [h1] at h
+    have h' : ∑ s : Fin 4, ((m + l : ℕ) : ℂ) ^ s.val * c s ⟨l, by omega⟩ j +
+        ∑ s : Fin 4, ((m + l : ℕ) : ℂ) ^ s.val * c s im1 j = 0 := by
+      simpa [p₀, fourBase, t, mul_add, add_mul, Finset.sum_add_distrib,
+        Finset.sum_ite_eq', Finset.mem_univ] using h
+    rwa [hP_eq, hP_eq] at h'
+  -- Domino Step 1: c s (m-1) 0 = 0 via 4 roots {0, m-1, m, 2m-2}
+  have hcorner : ∀ s : Fin 4, c s im1 i0 = 0 := by
+    have e0 : P im1 i0 (0 : ℕ) = 0 := hcol im1 i0
+    have e1 : P im1 i0 ((m - 1 : ℕ) : ℂ) = 0 := hrow im1 i0
+    have e2 : P im1 i0 ((m + 0 : ℕ) : ℂ) = 0 := by
+      have h := hg2_c 0 (by omega) i0
+      have h00 : P ⟨0, by omega⟩ i0 ((m + 0 : ℕ) : ℂ) = 0 := hPdiag i0 _
+      linear_combination h - h00
+    have e3 : P im1 i0 ((m + (m - 2) : ℕ) : ℂ) = 0 := by
+      have h := hg2_b (m - 2) (by omega) im1
+      have h11 : P im1 ⟨m - 2 + 1, by omega⟩ ((m + (m - 2) : ℕ) : ℂ) = 0 := by
+        have heq : (⟨m - 2 + 1, by omega⟩ : Fin m) = im1 := Fin.ext (by show m - 2 + 1 = m - 1; omega)
+        rw [heq]; exact hPdiag im1 _
+      linear_combination h - h11
+    exact eq_zero_of_four_roots (fun s => c s im1 i0)
+      (natCast_sub_ne_zero (by omega)) (natCast_sub_ne_zero (by omega))
+      (natCast_sub_ne_zero (by omega)) (natCast_sub_ne_zero (by omega))
+      (natCast_sub_ne_zero (by omega)) (natCast_sub_ne_zero (by omega))
+      e0 e1 e2 e3
+  have hPcorner : ∀ x : ℂ, P im1 i0 x = 0 := fun x => by simp [P, eval4, hcorner]
+  -- Domino Step 2: Column 0 vanishes: c s i 0 = 0 for all i
+  have hcol0 : ∀ (i : Fin m) (s : Fin 4), c s i i0 = 0 := by
+    intro i
+    by_cases hi0 : i.val = 0
+    · have : i = i0 := Fin.ext hi0; rw [this]; exact hdiag i0
+    · by_cases him1 : i.val = m - 1
+      · have : i = im1 := Fin.ext him1; rw [this]; exact hcorner
+      · have e0 : P i i0 ((0 : ℕ) : ℂ) = 0 := hcol i i0
+        have e1 : P i i0 ((i.val : ℕ) : ℂ) = 0 := hrow i i0
+        have e2 : P i i0 ((m + (i.val - 1) : ℕ) : ℂ) = 0 := by
+          have h := hg2_b (i.val - 1) (by omega) i
+          have hdiag_i : P i ⟨i.val - 1 + 1, by omega⟩ ((m + (i.val - 1) : ℕ) : ℂ) = 0 := by
+            have heq : (⟨i.val - 1 + 1, by omega⟩ : Fin m) = i := Fin.ext (by dsimp; omega)
+            rw [heq]; exact hPdiag i _
+          linear_combination h - hdiag_i
+        have e3 : P i i0 ((m + i.val : ℕ) : ℂ) = 0 := by
+          have h := hg2_c i.val (by omega) i0
+          have heq : (⟨i.val, by omega⟩ : Fin m) = i := Fin.ext rfl
+          rw [heq, hPcorner] at h
+          linear_combination h
+        exact eq_zero_of_four_roots (fun s => c s i i0)
+          (natCast_sub_ne_zero (by omega)) (natCast_sub_ne_zero (by omega))
+          (natCast_sub_ne_zero (by omega)) (natCast_sub_ne_zero (by omega))
+          (natCast_sub_ne_zero (by omega)) (natCast_sub_ne_zero (by omega))
+          e0 e1 e2 e3
+  have hPcol0 : ∀ (i : Fin m) (x : ℂ), P i i0 x = 0 := fun i x => by simp [P, eval4, hcol0 i]
+  -- Domino Step 3: Row m-1 vanishes: c s (m-1) j = 0 for all j
+  have hrowLast : ∀ (j : Fin m) (s : Fin 4), c s im1 j = 0 := by
+    intro j
+    by_cases hj0 : j.val = 0
+    · have : j = i0 := Fin.ext hj0; rw [this]; exact hcorner
+    · by_cases hjm1 : j.val = m - 1
+      · have : j = im1 := Fin.ext hjm1; rw [this]; exact hdiag im1
+      · have e0 : P im1 j ((j.val : ℕ) : ℂ) = 0 := hcol im1 j
+        have e1 : P im1 j ((m - 1 : ℕ) : ℂ) = 0 := hrow im1 j
+        have e2 : P im1 j ((m + (j.val - 1) : ℕ) : ℂ) = 0 := by
+          have h := hg2_b (j.val - 1) (by omega) im1
+          have heq : (⟨j.val - 1 + 1, by omega⟩ : Fin m) = j := Fin.ext (by dsimp; omega)
+          rw [heq, hPcorner] at h
+          linear_combination h
+        have e3 : P im1 j ((m + j.val : ℕ) : ℂ) = 0 := by
+          have h := hg2_c j.val (by omega) j
+          have hdiag_j : P ⟨j.val, by omega⟩ j ((m + j.val : ℕ) : ℂ) = 0 := by
+            have heq : (⟨j.val, by omega⟩ : Fin m) = j := Fin.ext rfl
+            rw [heq]; exact hPdiag j _
+          linear_combination h - hdiag_j
+        exact eq_zero_of_four_roots (fun s => c s im1 j)
+          (natCast_sub_ne_zero (by omega)) (natCast_sub_ne_zero (by omega))
+          (natCast_sub_ne_zero (by omega)) (natCast_sub_ne_zero (by omega))
+          (natCast_sub_ne_zero (by omega)) (natCast_sub_ne_zero (by omega))
+          e0 e1 e2 e3
+  have hProwLast : ∀ (j : Fin m) (x : ℂ), P im1 j x = 0 :=
+    fun j x => by simp [P, eval4, hrowLast j]
+  -- Domino Step 4: Every entry c s i j = 0
+  have hc_zero : ∀ (s : Fin 4) (i j : Fin m), c s i j = 0 := by
+    intro s i j
+    by_cases hj0 : j.val = 0
+    · have : j = i0 := Fin.ext hj0; rw [this]; exact hcol0 i s
+    · by_cases him1 : i.val = m - 1
+      · have : i = im1 := Fin.ext him1; rw [this]; exact hrowLast j s
+      · by_cases hij : i = j
+        · rw [hij]; exact hdiag j s
+        · by_cases hstep : j.val = i.val + 1
+          · have h := hg2_a i.val (by omega) s
+            have hi_eq : (⟨i.val, by omega⟩ : Fin m) = i := Fin.ext rfl
+            have hj_eq : (⟨i.val + 1, by omega⟩ : Fin m) = j := Fin.ext hstep.symm
+            rw [hi_eq, hj_eq, hcol0 i s, hrowLast j s, hcorner s] at h
+            linear_combination h
+          · have e0 : P i j ((i.val : ℕ) : ℂ) = 0 := hrow i j
+            have e1 : P i j ((j.val : ℕ) : ℂ) = 0 := hcol i j
+            have e2 : P i j ((m + i.val : ℕ) : ℂ) = 0 := by
+              have h := hg2_c i.val (by omega) j
+              have hi_eq : (⟨i.val, by omega⟩ : Fin m) = i := Fin.ext rfl
+              rw [hi_eq, hProwLast] at h
+              linear_combination h
+            have e3 : P i j ((m + (j.val - 1) : ℕ) : ℂ) = 0 := by
+              have h := hg2_b (j.val - 1) (by omega) i
+              have hj_eq : (⟨j.val - 1 + 1, by omega⟩ : Fin m) = j := Fin.ext (by dsimp; omega)
+              rw [hj_eq, hPcol0] at h
+              linear_combination h
+            have hij_val : i.val ≠ j.val := fun h => hij (Fin.ext h)
+            exact eq_zero_of_four_roots (fun s' => c s' i j)
+              (natCast_sub_ne_zero hij_val) (natCast_sub_ne_zero (by omega))
+              (natCast_sub_ne_zero (by omega)) (natCast_sub_ne_zero (by omega))
+              (natCast_sub_ne_zero (by omega)) (natCast_sub_ne_zero (by omega))
+              e0 e1 e2 e3 s
+  -- Contradiction with ψ w ≠ 0
+  have hψw0 : ψ w = 0 := by
+    rw [hψ_eq]
+    refine Finset.sum_eq_zero fun s _ => Finset.sum_eq_zero fun i _ =>
+      Finset.sum_eq_zero fun j _ => by rw [hc_zero s i j, mul_zero]
+  exact hψ_w hψw0
+
+end FourSlices
+
+
 end Helpers
 
 /--
@@ -3325,6 +3764,38 @@ theorem isGenericRank_of_eq_critical {m₁ m₂ : ℕ} (h₁ : 3 ≤ m₁) (h₁
   refine ⟨U₁ ∩ U₂, hU₁_open.inter hU₂_open,
     hU₁_dense.inter_of_isOpen_left hU₂_dense hU₁_open, fun T hT => ?_⟩
   exact le_antisymm (hU₂_le T hT.2) (hU₁_ge T hT.1)
+
+
+/-- The generic rank of a $4 \times m \times m$ tensor is $\lceil 4m^2 / (2m + 2) \rceil$
+[Fri12, (5.7)]. This is the case $(4, m, m)$ of `isGenericRank_of_le_critical`, settled in
+[AOP09]; see [BFZ24, Section 4.5]. -/
+theorem isGenericRank_four {m : ℕ} (hm : 3 ≤ m) :
+    IsGenericRank [4, m, m] (4 * m ^ 2 ⌈/⌉ (2 * m + 2)) := by
+  have hceil : 4 * m ^ 2 ⌈/⌉ (2 * m + 2) = 2 * m - 1 := by
+    rw [Nat.ceilDiv_eq_add_pred_div]
+    have hnum : 4 * m ^ 2 + (2 * m + 2) - 1 = (2 * m + 2) * (2 * m - 1) + 3 := by
+      have : 4 * m ^ 2 + 2 * m + 1 = (2 * m + 2) * (2 * m - 1) + 3 := by
+        zify [show 1 ≤ 2 * m by omega]
+        ring
+      omega
+    rw [hnum, Nat.mul_add_div (by omega : 0 < 2 * m + 2)]
+    have hrem : 3 / (2 * m + 2) = 0 := Nat.div_eq_of_lt (by omega)
+    omega
+  rw [hceil]
+  have hdim : (2 * m - 2) * (4 - 1 + (m - 1) + m) < 4 * m * m := by
+    zify [show 2 ≤ 2 * m by omega, show 1 ≤ m by omega]
+    nlinarith
+  obtain ⟨U₁, hU₁_open, hU₁_dense, hU₁_gt⟩ :=
+    dense_open_cprank_gt_of_dim_lt (m₁ := 4) (m₂ := m) (m₃ := m) (r := 2 * m - 2)
+      (by omega) (by omega) hdim
+  obtain ⟨U₂, hU₂_open, hU₂_dense, hU₂_le⟩ :=
+    dense_open_cprank_le_of_surjective_deriv (FourSlices.fourBase m) (FourSlices.rankParamDeriv_fourBase_surjective hm)
+  refine ⟨U₁ ∩ U₂, hU₁_open.inter hU₂_open,
+    hU₁_dense.inter_of_isOpen_left hU₂_dense hU₁_open, ?_⟩
+  intro T ⟨hT1, hT2⟩
+  have hgt := hU₁_gt T hT1
+  have hle := hU₂_le T hT2
+  omega
 
 
 end Arxiv.Arxiv0805_3777

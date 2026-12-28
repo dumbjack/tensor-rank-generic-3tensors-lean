@@ -5,7 +5,8 @@
     "Arxiv.Arxiv0805_3777.isGenericRank_of_gt_critical",
     "Arxiv.Arxiv0805_3777.isGenericRank_of_eq_critical",
     "Arxiv.Arxiv0805_3777.isGenericRank_three_even",
-    "Arxiv.Arxiv0805_3777.isGenericRank_three_odd"
+    "Arxiv.Arxiv0805_3777.isGenericRank_three_odd",
+    "Arxiv.Arxiv0805_3777.isGenericRank_four"
   ],
   "permitted_axioms": [
     "propext",

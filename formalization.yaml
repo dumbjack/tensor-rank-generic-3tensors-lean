@@ -1,10 +1,10 @@
 version: v0.4
 project:
   name: Generic Complex CP Rank of 3-Tensors (Above Critical, Critical Boundary, and 3×n×n) in Lean 4
-  description: "Unified Lean 4 / Mathlib formalization proving four generic complex
+  description: "Unified Lean 4 / Mathlib formalization proving five generic complex
     CP rank theorems for 3-tensors from Friedland (2012, arXiv:0805.3777): above
     the critical range (CGG02), at the critical boundary (Fri12 Cor. 6.4(2)),
-    3 × 2p × 2p, and Strassen's defective 3 × (2p+1) × (2p+1) family (Str83)."
+    3 × 2p × 2p, Strassen's defective 3 × (2p+1) × (2p+1) family (Str83), and 4 × m × m (AOP09)."
   authors:
   - 洪浩淼 (Hong Haomiao)
   license: Apache-2.0
@@ -52,13 +52,13 @@ sources:
   location: https://github.com/google-deepmind/formal-conjectures/blob/da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b/FormalConjectures/Arxiv/0805.3777/TensorRank.lean
   type: other
   relationship: adapts
-  note: 'Source of target statements: Arxiv.«0805.3777».isGenericRank_of_gt_critical, isGenericRank_of_eq_critical, isGenericRank_three_even, and isGenericRank_three_odd.'
+  note: 'Source of target statements: Arxiv.«0805.3777».isGenericRank_of_gt_critical, isGenericRank_of_eq_critical, isGenericRank_three_even, isGenericRank_three_odd, and isGenericRank_four.'
 related_formalizations:
 - id: https://github.com/google-deepmind/formal-conjectures/blob/da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b/FormalConjectures/Arxiv/0805.3777/TensorRank.lean
   relationship: adapts
-  note: Adapted all four generic rank theorems from upstream commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b.
+  note: Adapted all five generic rank theorems from upstream commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b.
 status:
-  scope: Unified Lean 4 formalization by Gemini Neon of four generic CP rank theorems from Arxiv.«0805.3777» (0 sorry in Solution.lean; Challenge.lean intentionally retains the sorry placeholders for comparator statement verification).
+  scope: Unified Lean 4 formalization by Gemini Neon of five generic CP rank theorems from Arxiv.«0805.3777» (0 sorry in Solution.lean; Challenge.lean intentionally retains the sorry placeholders for comparator statement verification).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -104,6 +104,11 @@ alignment:
       at commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b (namespace canonicalized from
       Arxiv.«0805.3777» to Arxiv.Arxiv0805_3777 for leanexport canonical identifier compatibility).
   - name: isGenericRank_three_odd
+    status: exact
+    note: Exact theorem statement match verified against FormalConjectures/Arxiv/0805.3777/TensorRank.lean
+      at commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b (namespace canonicalized from
+      Arxiv.«0805.3777» to Arxiv.Arxiv0805_3777 for leanexport canonical identifier compatibility).
+  - name: isGenericRank_four
     status: exact
     note: Exact theorem statement match verified against FormalConjectures/Arxiv/0805.3777/TensorRank.lean
       at commit da9f6a1dcda4660d6cc8ef39a3e896ea1f84fd6b (namespace canonicalized from

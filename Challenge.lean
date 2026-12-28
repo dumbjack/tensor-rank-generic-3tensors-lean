@@ -56,4 +56,11 @@ theorem isGenericRank_of_eq_critical {m₁ m₂ : ℕ} (h₁ : 3 ≤ m₁) (h₁
     IsGenericRank [m₁, m₂, (m₁ - 1) * (m₂ - 1)] ((m₁ - 1) * (m₂ - 1) + 1) := by
   sorry
 
+/-- The generic rank of a $4 \times m \times m$ tensor is $\lceil 4m^2 / (2m + 2) \rceil$
+[Fri12, (5.7)]. This is the case $(4, m, m)$ of `isGenericRank_of_le_critical`, settled in
+[AOP09]; see [BFZ24, Section 4.5]. -/
+theorem isGenericRank_four {m : ℕ} (hm : 3 ≤ m) :
+    IsGenericRank [4, m, m] (4 * m ^ 2 ⌈/⌉ (2 * m + 2)) := by
+  sorry
+
 end Arxiv.Arxiv0805_3777
